@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Last One Bitten</title>
+<meta name="description" content="A playable isometric 3D zombie fortress defense game. Place walls, traps, floodlights, towers and guns on an empty lot by day, then watch four survivors hold out against bigger waves each night until the last one is bitten. Also replays forts built by AI models on the same map with the same starting kit.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B2124;--deep:#123533;--teal:#1E4743;--cream:#F3EEDF;--sod:#FF9A3C;--amber:#FFD7A0;--red:#FF5A36;--mute:#A9BDB4;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--cream);font:600 15px/1.35 Archivo,system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(5,18,20,.62) 100%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+h1,h2,.num,.big{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1;margin:0}
+[hidden]{display:none!important}
+#top{position:fixed;inset:0 0 auto;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:8px 12px;pointer-events:none;text-shadow:0 1px 6px rgba(5,18,20,.8)}
+#top button{pointer-events:auto}
+#night{font-size:30px}#sub{color:var(--amber);margin-top:4px}
+#res{display:flex;gap:16px;justify-content:end;text-align:right}#res .num{font-size:22px;display:block}#res small{font-size:13px;color:var(--mute)}
+#who{grid-column:1/-1;display:flex;gap:6px;max-width:520px}
+.sv{flex:1;display:flex;align-items:center;gap:7px;background:rgba(11,33,36,.78);border-radius:9px;padding:6px 8px;min-height:44px;text-align:left;border:2px solid transparent}
+.sv i{width:9px;height:26px;border-radius:3px;background:var(--c);flex:none}.sv b{display:block;font-size:14px;line-height:1.15}.sv span{font-size:13px;line-height:1.15;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv.on{border-color:var(--cream)}.sv.bit{background:#7a1f15}.sv.bit span{color:#ffd0c4}.sv.gone{opacity:.45}.sv.gone b{text-decoration:line-through}
+#side{position:fixed;right:10px;top:142px;display:grid;gap:8px}
+#side button,.sq{width:44px;height:44px;border-radius:10px;background:rgba(11,33,36,.82);display:grid;place-items:center}
+#side svg,.sq svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#side button.on{background:var(--sod);color:var(--ink)}
+#bot{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,rgba(11,33,36,.94) 26px);padding:26px 12px max(12px,env(safe-area-inset-bottom))}
+#bot>*{max-width:1080px;margin-inline:auto}
+#tip{min-height:40px;font-size:14px;display:flex;align-items:end;padding-bottom:7px;color:var(--cream)}
+#shop{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#shop::-webkit-scrollbar{display:none}
+.it{flex:0 0 84px;height:94px;border-radius:10px;background:var(--deep);border:2px solid transparent;display:grid;grid-template-rows:48px auto auto;justify-items:center;padding:3px 4px 5px;font-size:13px;line-height:1.1;text-align:center;align-content:start}
+.it img{width:52px;height:48px;object-fit:contain}.it em{font-style:normal;color:var(--sod);font-weight:700;margin-top:2px}.it em.free{color:#A8D08A}
+.it.on{border-color:var(--sod);background:var(--teal)}.it.poor{opacity:.42}.it svg{width:30px;height:48px;stroke:var(--cream);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.it.gun{grid-template-rows:auto auto auto;flex-basis:118px;height:78px;padding:9px 6px}.it.gun b{font-size:14px}.it.gun span{color:var(--mute);font-size:13px}
+#acts{display:flex;gap:7px;margin-top:8px}#acts button{flex:1;min-height:48px;border-radius:10px;background:var(--deep);font-size:14px;line-height:1.15;padding:4px 8px}#acts button:disabled{opacity:.4}
+#buy,#rep{white-space:nowrap;font-size:13px!important}#go{flex:1.7!important;background:var(--sod)!important;color:var(--ink);font-family:"Archivo Black",sans-serif;font-size:17px!important}
+#fight{display:flex;gap:8px;align-items:center}#fight .meter{flex:1;height:14px;border-radius:7px;background:var(--deep);overflow:hidden}#fight .meter i{display:block;height:100%;background:var(--red);width:100%}
+#fight .sq{width:auto;padding:0 14px;font-weight:700;background:var(--deep)}
+#card{position:fixed;left:12px;right:12px;bottom:92px;max-width:460px;background:var(--cream);color:var(--ink);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(5,18,20,.5)}
+#card h2{font-size:17px}#card p{margin:6px 0 0;font-size:15px;font-weight:500;line-height:1.4;max-height:32vh;overflow:auto}#card #cdiary{border-top:1px solid rgba(11,33,36,.18);padding-top:8px;font-size:14px;font-style:italic;max-height:40vh}#cdiary b{font-style:normal;display:block;font-size:12.5px;margin-bottom:2px}#card .do{color:#8a4a10;font-weight:700}
+#ban{position:fixed;inset:27% 0 auto;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;padding:0 16px;text-shadow:0 2px 18px rgba(5,18,20,.95)}#ban.on{opacity:1}#ban .big{font-size:clamp(34px,8vw,68px)}#ban p{margin:8px 0 0;font-size:17px;color:var(--amber)}
+.sheet{position:fixed;inset:0;display:grid;align-content:end;padding:24px 20px 28px;background:linear-gradient(rgba(11,33,36,.1),rgba(11,33,36,.2) 35%,rgba(11,33,36,.95) 72%);overflow:auto}
+.sheet>div{width:100%;max-width:640px;margin:auto auto 0}
+.sheet h1{font-size:clamp(50px,14vw,104px);line-height:.88;text-transform:uppercase;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(5,18,20,.7)}
+.sheet p{font-size:16px;font-weight:500;max-width:52ch;margin:14px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.btn{min-height:52px;padding:0 22px;border-radius:12px;background:var(--teal);font-weight:700;font-size:16px}.btn.hot{background:var(--sod);color:var(--ink);font-family:"Archivo Black",sans-serif;font-weight:400;font-size:18px}
+.runs{display:grid;gap:8px;margin-top:14px}.runs button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:rgba(30,71,67,.85);border-radius:12px;padding:10px 14px;min-height:52px}.runs span{color:var(--amber);white-space:nowrap}
+.runs small{display:block;color:var(--mute);font-size:13px;font-weight:500}
+#load i{display:block;height:8px;background:var(--sod);width:0;border-radius:4px;margin-top:18px}
+@media(min-width:900px){#top{padding:18px 24px}#night{font-size:44px}#res .num{font-size:30px}#side{right:22px;top:110px}.it{flex:1 1 96px;max-width:130px}#card{left:24px;bottom:96px}}
+@media(max-height:480px){.it{height:84px;grid-template-rows:38px auto auto}.it img{height:38px}#side{top:70px;grid-auto-flow:column}#tip{min-height:22px}}
+.cine #side,.cine #bot,.cine #fight button{display:none}
+@media(prefers-reduced-motion:reduce){#ban{transition:none}}
+@media(max-width:600px){#ban{padding-left:60px;padding-right:60px}}
+</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script></head><body>
+<canvas id="c" aria-label="Isometric view of the fort"></canvas><div id="vig"></div>
+<div id="hud" hidden>
+ <div id="top"><div><div class="big" id="night">Night 1</div><div id="sub"></div></div><div id="res"><div><b class="num" id="scrap">0</b><small>scrap</small></div><div><b class="num" id="ammo">0</b><small>rounds</small></div></div><div id="who"></div></div>
+ <div id="side"><button id="turn" aria-label="Turn the camera"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/></svg></button><button id="snd" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500zM16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></button><button id="menu" aria-label="Back to the menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+ <div id="card" hidden><h2 id="ctitle"></h2><p id="ctext"></p><p id="cdiary" hidden></p><p class="do" id="cdo"></p></div>
+ <div id="bot"><div id="tip"></div><div id="shop"></div><div id="acts"><button id="undo">Undo</button><button id="rep">Repair all</button><button id="buy">+200 rds<br>15 scrap</button><button id="go">Start night</button></div><div id="fight" hidden><div class="meter"><i id="mt"></i></div><button class="sq" id="spd">1x</button><button class="sq" id="skip" hidden>Skip</button></div></div>
+</div>
+<div id="ban"><div class="big" id="bt"></div><p id="bs"></p></div>
+<div class="sheet" id="load"><div><h1>Last one bitten</h1><p>Building the street…</p><i id="lb"></i></div></div>
+<div class="sheet" id="title" hidden><div><h1>Last one bitten</h1><p>Four survivors, one empty lot, the same kit for everyone. Build by day. Every night more of them come, until the last one is bitten.</p><div class="row"><button class="btn hot" id="play">Build your fort</button><button class="btn" id="cont" hidden>Continue</button></div><div class="runs" id="runs"></div></div></div>
+<div class="sheet" id="end" hidden><div><h1 id="et"></h1><p id="ex"></p><div class="runs" id="eb"></div><div class="row"><button class="btn hot" id="again">Build again</button><button class="btn" id="home">Menu</button></div></div></div>
+<script type="module" src="./src/main.js"></script></body></html>

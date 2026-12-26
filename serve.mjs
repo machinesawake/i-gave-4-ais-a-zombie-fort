@@ -1,0 +1,3 @@
+import http from "http"; import fs from "fs"; import path from "path"; import { fileURLToPath } from "url";
+const root = path.dirname(fileURLToPath(import.meta.url)), mime = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
+http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURIComponent(q.url.split("?")[0])).replace(/[\\/]$/, "/index.html")); if (!f.startsWith(root)) { r.writeHead(403); return r.end(); } fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": mime[path.extname(f)] || "application/octet-stream", "cache-control": "no-store" }); r.end(e ? "" : b); }); }).listen(8850, "127.0.0.1", () => console.log("http://localhost:8850"));
