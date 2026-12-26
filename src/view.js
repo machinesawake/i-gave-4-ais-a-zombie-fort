@@ -3,7 +3,7 @@ import * as T from "three";
 import * as S from "./sim.js";
 import { Crew } from "./crew.js";
 import { Post } from "./post.js";
-import { U, LightMap, lit, build, pieceMat, Inst, Kit, Crowd } from "./kit.js";
+import { U, LightMap, lit, build, pieceMat, Inst, Kit, Crowd, painted } from "./kit.js";
 const { N, OFF, PLOT, ITEMS, RAISE } = S, RZ = 43;      // RZ = where the southern road starts
 const PI = Math.PI, R = n => Math.random() * n, col = c => new T.Color(c), lerp = (a, b, k) => a + (b - a) * k, h1 = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 const m4 = new T.Matrix4(), v3 = new T.Vector3(), q4 = new T.Quaternion(), s3 = new T.Vector3(), e3 = new T.Euler();
@@ -60,9 +60,9 @@ function groundTexture(size) {   // painted once: grass, two roads, pavement, th
   g.fillStyle = "#D9C48A"; for (let i = -o; i < N + o; i += 2) { if (i < RZ - 1 || i > RZ + 4) g.fillRect(X(11) - 1.5, X(i), 3, px); if (i < 8 || i > 13) g.fillRect(X(i), X(RZ + 2) - 1.5, px, 3); }
   g.fillStyle = "#C9CCC0"; for (let i = 0; i < 6; i++) { g.fillRect(X(9.3 + i * .62), X(RZ - 1.8), 5, px * 1.2); g.fillRect(X(9.3 + i * .62), X(RZ + 4.6), 5, px * 1.2); }
   g.save(); g.shadowColor = "#6E6443"; g.shadowBlur = 16; g.fillStyle = "#B3A88C"; g.beginPath(); g.roundRect(X(OFF - .6), X(OFF - .6), (PLOT + 1.2) * px, (PLOT + 1.2) * px, 14); g.fill(); g.restore(); dab(420, ["#C0B599", "#A3977A", "#C6BCA2"], OFF, OFF, PLOT, PLOT, .5, 1.7, .3); dab(1500, ["#C2B38D", "#8C7C58", "#A29168"], OFF, OFF, PLOT, PLOT, .03, .1, .55);
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = painted(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-const glowTex = () => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.25, "rgba(255,255,255,.45)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); };
+const glowTex = () => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.25, "rgba(255,255,255,.45)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return painted(c); };
 
 export class View {
   constructor(canvas) {
@@ -78,7 +78,7 @@ export class View {
     const GS = 122, gm = new T.Mesh(new T.PlaneGeometry(GS, GS).rotateX(-PI / 2), lit(new T.MeshLambertMaterial({ map: groundTexture(GS) }))); gm.position.set(N / 2, 0, N / 2); gm.receiveShadow = true; add(gm);
     // the plot grid (build time only)
     const gc = document.createElement("canvas"); gc.width = gc.height = 1024; const g = gc.getContext("2d"); g.strokeStyle = "rgba(255,246,222,.55)"; g.lineWidth = 2; for (let i = 0; i <= PLOT; i++) { g.beginPath(); g.moveTo(i * 1024 / PLOT, 0); g.lineTo(i * 1024 / PLOT, 1024); g.moveTo(0, i * 1024 / PLOT); g.lineTo(1024, i * 1024 / PLOT); g.stroke(); } g.lineWidth = 10; g.strokeStyle = OR; g.strokeRect(3, 3, 1018, 1018);
-    this.gridMat = new T.MeshBasicMaterial({ map: new T.CanvasTexture(gc), transparent: true, depthWrite: false }); const gp = new T.Mesh(new T.PlaneGeometry(PLOT, PLOT).rotateX(-PI / 2), this.gridMat); gp.position.set(OFF + PLOT / 2, .02, OFF + PLOT / 2); add(gp);
+    this.gridMat = new T.MeshBasicMaterial({ map: painted(gc), transparent: true, depthWrite: false }); const gp = new T.Mesh(new T.PlaneGeometry(PLOT, PLOT).rotateX(-PI / 2), this.gridMat); gp.position.set(OFF + PLOT / 2, .02, OFF + PLOT / 2); add(gp);
     // the neighbourhood
     const put = {}, stat = (id, x, z, ry, sc, y = 0) => (put[id] ||= []).push([x, y, z, ry, sc]);
     const H = ["s/building-type-a", "s/building-type-c", "s/building-type-h", "s/building-type-q", "s/building-type-k", "s/building-type-r"], C = ["c/sedan", "c/police", "c/van", "c/ambulance"]; let hi = 0, ci = 0;

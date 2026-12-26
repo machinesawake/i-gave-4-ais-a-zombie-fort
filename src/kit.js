@@ -4,6 +4,9 @@ import { N } from "./sim.js";
 
 const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
 const hex = c => new T.Color(c);
+// A painted canvas as a texture that keeps its own copy of the pixels. A canvas can live on the graphics card, and if the
+// browser's graphics reset mid-game its picture is gone, so everything painted from it would come back black.
+export function painted(c) { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, t = new T.DataTexture(new Uint8Array(d.buffer), c.width, c.height); t.flipY = true; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
 
 // ---- one light map for the whole world: any number of lamps for the price of one texture read ----
 export const U = {
@@ -84,7 +87,7 @@ export class Kit {
   async load(url, onp) {
     const r = await fetch(url), total = 1290000, rd = r.body.getReader(), ch = []; let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); got += value.length; onp && onp(Math.min(1, got / total)); }
     const A = JSON.parse(await new Blob(ch).text()); this.A = A; this.tex = {};
-    await Promise.all(Object.entries(A.tex).map(async ([k, b]) => { const im = await createImageBitmap(new Blob([raw(b)], { type: "image/png" })); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; this.tex[k] = t; }));
+    await Promise.all(Object.entries(A.tex).map(async ([k, b]) => { const im = await createImageBitmap(new Blob([raw(b)], { type: "image/png" })); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); const t = painted(c); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; this.tex[k] = t; }));
     this.mats = {}; for (const k in this.tex) this.mats[k] = lit(new T.MeshLambertMaterial({ map: this.tex[k] }));
     // bone matrices, one row per frame: 6 bones x 3 texels
     const f = new Float32Array(raw(A.anim)), rows = f.length / 72; this.anim = new T.DataTexture(f, 18, rows, T.RGBAFormat, T.FloatType); this.anim.needsUpdate = true; this.rows = rows; this.clips = A.clips; this.geos = {};
