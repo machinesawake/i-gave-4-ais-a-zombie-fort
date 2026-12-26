@@ -1,6 +1,6 @@
-# I Gave 4 AIs a Zombie Fort. One Lasted 31 Nights.
+# We Gave 4 AIs a Zombie Fort. One Lasted 31 Nights.
 
-Code and data for the Machines Awake episode **[I Gave 4 AIs a Zombie Fort. One Lasted 31 Nights.](https://youtu.be/dGhEQW77t1Y)**
+Code and data for the Machines Awake episode **[We Gave 4 AIs a Zombie Fort. One Lasted 31 Nights.](https://youtu.be/dGhEQW77t1Y)**
 
 Play the game or watch the four replays in your browser: https://machinesawake.com/zombie-fort/
 
