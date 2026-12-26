@@ -1,6 +1,8 @@
 # I Gave 4 AIs a Zombie Fort. One Lasted 31 Nights.
 
-Code and data for the Machines Awake episode **I Gave 4 AIs a Zombie Fort. One Lasted 31 Nights.** (video link to be added when it is out).
+Code and data for the Machines Awake episode **[I Gave 4 AIs a Zombie Fort. One Lasted 31 Nights.](https://youtu.be/dGhEQW77t1Y)**
+
+Play the game or watch the four replays in your browser: https://machinesawake.com/zombie-fort/
 
 Four AI models each played the same zombie defence game, alone, once. By day the AI builds a fort and gives orders to
 four survivors. At night the zombies come, more of them every night, and the AI can only watch. The game ends when the
